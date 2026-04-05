@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>企业员工考勤与薪资管理系统 - 双账号版</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .login {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f5f7fa;
+        }
+
+        .login-box {
+            width: 420px;
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .login-box .logo {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            color: #2c3e50;
+        }
+
+        .input-item {
+            margin-bottom: 20px;
+        }
+
+        .input-item label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .input-item input {
+            width: 100%;
+            height: 44px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 0 15px;
+            outline: none;
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 46px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .login-btn:hover {
+            background: #3da6f7;
+        }
+
+        .system {
+            display: none;
+            height: 100vh;
+            display: flex;
+        }
+
+        .sidebar {
+            width: 240px;
+            background: #2c3e50;
+            color: white;
+            height: 100vh;
+            padding-top: 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .sidebar .logo {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 10px 0;
+            border-bottom: 1px solid #34495e;
+            margin-bottom: 20px;
+        }
+
+        .sidebar ul {
+            list-style: none;
+        }
+
+        .sidebar li {
+            padding: 12px 25px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .sidebar li:hover {
+            background: #34495e;
+            padding-left: 30px;
+        }
+
+        .sidebar li i {
+            margin-right: 10px;
+            width: 16px;
+            text-align: center;
+        }
+
+        .sidebar .title {
+            padding: 10px 25px;
+            font-size: 12px;
+            color: #95a6a6;
+        }
+
+        .main {
+            flex: 1;
+            margin-left: 240px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            height: 65px;
+            background: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+        }
+
+        .header .left {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .header .user {
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .content {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .panel h3 {
+            margin-bottom: 15px;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .card .icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: white;
+        }
+
+        .icon.blue { background: linear-gradient(135deg, #4facfe, #00c6ff); }
+        .icon.green { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+        .icon.orange { background: linear-gradient(135deg, #ffd86b, #ffa86b); }
+        .icon.purple { background: linear-gradient(135deg, #a88beb, #f8cdda); }
+
+        .flex { display: flex; gap: 20px; }
+        .flex .item { flex: 1; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        table th {
+            color: #7f8c8d;
+            font-weight: normal;
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+
+        .tag.blue { background: #e6f7ff; color: #1890ff; }
+        .tag.orange { background: #fff7e6; color: #fa8c16; }
+        .tag.green { background: #f6ffed; color: #52c41a; }
+        .tag.red { background: #fff1f0; color: #ff4d4f; }
+
+        .btn {
+            padding: 6px 14px;
+            background: #4facfe;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-right: 6px;
+            font-size: 14px;
+        }
+
+        .btn.green { background: #52c41a; }
+        .btn.orange { background: #fa8c16; }
+        .btn.red { background: #ff4d4f; }
+
+        .tools {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .modal {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .modal-box {
+            width: 460px;
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+        }
+
+        .modal-box h3 {
+            margin-bottom: 20px;
+        }
+
+        .form-item {
+            margin-bottom: 15px;
+        }
+
+        .form-item label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .form-item input,
+        .form-item select {
+            width: 100%;
+            height: 40px;
+            padding: 0 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .modal-btns {
+            margin-top: 20px;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .hide {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<!-- 登录 -->
+<div class="login" id="loginPage" style="display:flex;">
+    <div class="login-box">
+        <div class="logo"><i class="fa fa-users"></i> 考勤与薪资管理系统</div>
+        <div class="input-item">
+            <label>登录账号</label>
+            <input type="text" id="username" value="admin">
+        </div>
+        <div class="input-item">
+            <label>登录密码</label>
+            <input type="password" id="password" value="123456">
+        </div>
+        <button class="login-btn" onclick="login()">登录系统</button>
+        <div style="text-align:center;margin-top:15px;font-size:12px;color:#999">
+            管理员：admin / 123456<br>
+            普通账户：user / 123456
+        </div>
+    </div>
+</div>
+
+<!-- 主系统 -->
+<div class="system" id="systemPage" style="display:none;">
+    <div class="sidebar">
+        <div class="logo">考勤薪资管理系统</div>
+        <div class="title">功能菜单</div>
+        <ul>
+            <li onclick="showPage('home')"><i class="fa fa-home"></i> 控制台首页</li>
+            
+            <li class="admin-menu" onclick="showPage('employee')"><i class="fa fa-users"></i> 员工管理</li>
+            <li class="admin-menu" onclick="showPage('dept')"><i class="fa fa-sitemap"></i> 部门岗位</li>
+            <li class="admin-menu" onclick="showPage('shift')"><i class="fa fa-clock"></i> 班次管理</li>
+            <li class="admin-menu" onclick="showPage('attendance')"><i class="fa fa-card"></i> 打卡记录</li>
+            
+            <li onclick="showPage('leave')"><i class="fa fa-plane-departure"></i> 请假加班</li>
+            <li onclick="showPage('salary')"><i class="fa fa-sack-dollar"></i> 我的薪资</li>
+            <li onclick="logout()"><i class="fa fa-sign-out"></i> 退出登录</li>
+        </ul>
+    </div>
+
+    <div class="main">
+        <div class="header">
+            <div class="left" id="pageTitle">控制台首页</div>
+            <div class="user" id="userName">管理员</div>
+        </div>
+
+        <div class="content">
+            <!-- 首页 -->
+            <div class="page active" id="page-home">
+                <div class="grid">
+                    <div class="card"><div class="icon blue"><i class="fa fa-users"></i></div><div class="text"><div class="num">126</div><div class="name">在职员工</div></div></div>
+                    <div class="card"><div class="icon green"><i class="fa fa-clipboard-check"></i></div><div class="text"><div class="num">98.6%</div><div class="name">今日出勤率</div></div></div>
+                    <div class="card"><div class="icon orange"><i class="fa fa-hourglass"></i></div><div class="text"><div class="num">12</div><div class="name">待审批</div></div></div>
+                    <div class="card"><div class="icon purple"><i class="fa fa-sack-dollar"></i></div><div class="text"><div class="num">8</div><div class="name">待发薪资</div></div></div>
+                </div>
+                <div class="flex" style="margin-top:20px;">
+                    <div class="item panel"><h3>今日考勤记录</h3><table><tr><th>员工</th><th>部门</th><th>状态</th><th>打卡时间</th></tr><tr><td>张三</td><td>技术部</td><td><span class="tag blue">正常</span></td><td>08:25</td></tr></table></div>
+                    <div class="item panel"><h3>待审批列表</h3><table><tr><th>类型</th><th>员工</th><th>状态</th></tr><tr><td>请假</td><td>赵六</td><td><span class="tag orange">待审核</span></td></tr></table></div>
+                </div>
+            </div>
+
+            <!-- 员工管理 -->
+            <div class="page" id="page-employee">
+                <div class="panel">
+                    <div class="tools">
+                        <button class="btn" onclick="openModal('addEmp')">+ 新增员工</button>
+                        <button class="btn green" onclick="exportEmp()">导出 Excel</button>
+                    </div>
+                    <table id="empTable">
+                        <tr><th>编号</th><th>姓名</th><th>部门</th><th>岗位</th><th>手机</th><th>入职</th><th>状态</th><th>操作</th></tr>
+                        <tr><td>EMP001</td><td>张三</td><td>技术部</td><td>开发</td><td>13800138000</td><td>2023-02-15</td><td><span class="tag green">在职</span></td><td><button class='btn green'>编辑</button> <button class='btn red'>删除</button></td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 部门岗位 -->
+            <div class="page" id="page-dept">
+                <div class="panel"><h3>部门管理</h3><button class="btn">+ 新增</button><table><tr><th>ID</th><th>名称</th></tr><tr><td>1</td><td>技术部</td></tr></table></div>
+                <div class="panel"><h3>岗位管理</h3><button class="btn">+ 新增</button><table><tr><th>ID</th><th>名称</th></tr><tr><td>1</td><td>Java开发</td></tr></table></div>
+            </div>
+
+            <!-- 班次 -->
+            <div class="page" id="page-shift">
+                <div class="panel"><button class="btn">+ 新增班次</button><table><tr><th>名称</th><th>上班</th><th>下班</th></tr><tr><td>早班</td><td>08:30</td><td>17:30</td></tr></table></div>
+            </div>
+
+            <!-- 打卡记录 -->
+            <div class="page" id="page-attendance">
+                <div class="panel"><h3>打卡记录</h3><table><tr><th>员工</th><th>日期</th><th>签到</th><th>状态</th></tr></table></div>
+            </div>
+
+            <!-- 请假加班 -->
+            <div class="page" id="page-leave">
+                <div class="panel">
+                    <button class="btn" onclick="applyLeave()">我要请假</button>
+                    <h3>我的请假记录</h3>
+                    <table><tr><th>类型</th><th>时间</th><th>状态</th></tr><tr><td>事假</td><td>2026-04-05</td><td><span class="tag orange">待审核</span></td></tr></table>
+                </div>
+            </div>
+
+            <!-- 薪资 -->
+            <div class="page" id="page-salary">
+                <div class="panel"><h3>我的薪资明细</h3><table><tr><th>月份</th><th>应发</th><th>实发</th><th>状态</th></tr><tr><td>2026-04</td><td>9800.00</td><td>8965.50</td><td><span class="tag green">已发放</span></td></tr></table></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 弹窗 -->
+<div class="modal" id="addEmpModal">
+    <div class="modal-box">
+        <h3>新增员工</h3>
+        <div class="form-item"><label>姓名</label><input id="empName" type="text"></div>
+        <div class="form-item"><label>部门</label><select id="empDept"><option>技术部</option></select></div>
+        <div class="form-item"><label>手机</label><input id="empPhone" type="text"></div>
+        <div class="modal-btns">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn green" onclick="saveEmp()">保存</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal" id="leaveModal">
+    <div class="modal-box">
+        <h3>申请请假</h3>
+        <div class="form-item"><label>请假类型</label><select><option>事假</option><option>年假</option></select></div>
+        <div class="form-item"><label>请假日期</label><input type="date"></div>
+        <div class="form-item"><label>备注</label><input type="text"></div>
+        <div class="modal-btns">
+            <button class="btn" onclick="closeModal()">取消</button>
+            <button class="btn green" onclick="submitLeave()">提交申请</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentUser = { role: "admin" };
+
+// 登录修复
+function login() {
+    let u = document.getElementById("username").value.trim();
+    let p = document.getElementById("password").value.trim();
+
+    if ((u == "admin" && p == "123456") || (u == "user" && p == "123456")) {
+        currentUser.role = u == "admin" ? "admin" : "user";
+        
+        document.getElementById("loginPage").style.display = "none";
+        document.getElementById("systemPage").style.display = "flex";
+        document.getElementById("userName").innerText = currentUser.role == "admin" ? "管理员" : "普通员工";
+
+        if (currentUser.role == "user") {
+            document.querySelectorAll(".admin-menu").forEach(i => i.classList.add("hide"));
+        } else {
+            document.querySelectorAll(".admin-menu").forEach(i => i.classList.remove("hide"));
+        }
+    } else {
+        alert("账号或密码错误！");
+    }
+}
+
+function logout() {
+    if(confirm("确定退出？")){
+        location.reload();
+    }
+}
+
+function showPage(page) {
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    document.getElementById("page-"+page).classList.add("active");
+    const titles = {
+        home:"控制台",employee:"员工管理",dept:"部门岗位",
+        shift:"班次",attendance:"打卡记录",leave:"请假加班",salary:"我的薪资"
+    };
+    document.getElementById("pageTitle").innerText = titles[page];
+}
+
+function openModal(name) { document.getElementById(name+"Modal").style.display = "flex"; }
+function closeModal() { document.querySelectorAll(".modal").forEach(m=>m.style.display="none"); }
+function applyLeave() { openModal("leave"); }
+function submitLeave() { alert("请假申请已提交！"); closeModal(); }
+function saveEmp() { alert("添加成功！"); closeModal(); }
+function exportEmp() { alert("导出成功！"); }
+</script>
+</body>
+</html>
